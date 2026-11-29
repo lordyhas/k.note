@@ -23,6 +23,8 @@
   "notesNew": "Nouvelle note",
   "notesLoadError": "Impossible de charger vos notes",
   "notesEmpty": "Aucune note pour l'instant. Touchez + pour en écrire une.",
+  "notesThisMonth": "Ce mois-ci",
+  "notesUndated": "Sans date",
   "notesNoMatch": "Aucune note ne correspond à « {query} »",
 
   "noteArchive": "Archiver",

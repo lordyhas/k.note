@@ -218,6 +218,18 @@ abstract class AppLocalizations {
   /// **'No notes yet. Tap + to write one.'**
   String get notesEmpty;
 
+  /// No description provided for @notesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get notesThisMonth;
+
+  /// No description provided for @notesUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get notesUndated;
+
   /// No description provided for @notesNoMatch.
   ///
   /// In en, this message translates to:

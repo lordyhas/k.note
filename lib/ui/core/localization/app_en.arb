@@ -23,6 +23,8 @@
   "notesNew": "New note",
   "notesLoadError": "Your notes couldn't be loaded",
   "notesEmpty": "No notes yet. Tap + to write one.",
+  "notesThisMonth": "This month",
+  "notesUndated": "No date",
   "notesNoMatch": "No notes match \"{query}\"",
   "@notesNoMatch": {"placeholders": {"query": {"type": "String"}}},
 

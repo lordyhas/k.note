@@ -65,6 +65,25 @@ void main() {
     expect(find.text('Groceries'), findsNothing);
   });
 
+  testWidgets('shows notes under a header per month', (tester) async {
+    final now = DateTime.now();
+    await manager.addNoteInCloud(
+        note: NoteModel(id: 'n3', title: 'Recent', modificationTime: now));
+    await manager.addNoteInCloud(
+        note: NoteModel(
+            id: 'n4',
+            title: 'Old',
+            modificationTime: DateTime(now.year - 1, 3, 10)));
+    await pumpPage(tester);
+
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.text('Mar ${now.year - 1}'), findsOneWidget);
+    // The notes from setUp have no date.
+    expect(find.text('No date'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('This month')).dy,
+        lessThan(tester.getTopLeft(find.text('Recent')).dy));
+  });
+
   testWidgets('says when nothing matches, and clears the search',
       (tester) async {
     await pumpPage(tester);

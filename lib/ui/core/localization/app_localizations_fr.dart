@@ -70,6 +70,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune note pour l\'instant. Touchez + pour en écrire une.';
 
   @override
+  String get notesThisMonth => 'Ce mois-ci';
+
+  @override
+  String get notesUndated => 'Sans date';
+
+  @override
   String notesNoMatch(String query) {
     return 'Aucune note ne correspond à « $query »';
   }
