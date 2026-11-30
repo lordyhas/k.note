@@ -282,59 +282,86 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
                   (constraints.maxWidth - padding.horizontal) ~/
                       _minGridCardWidth)
               : 1;
-          return GridView(
+          final now = DateTime.now();
+          final count = data.length;
+          var index = 0;
+          // One header and grid per month, newest first.
+          return CustomScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: padding,
             physics: const BouncingScrollPhysics(),
-            scrollDirection: Axis.vertical,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: 4.0,
-              crossAxisSpacing: 4.0,
-              mainAxisExtent: multiple ? 132 : 116,
-            ),
-            children: List<Widget>.generate(
-              data.length,
-              (int index) {
-                final count = data.length;
-                final animation = Tween<double>(
-                  begin: 0.0,
-                  end: 1.0,
-                ).animate(
-                  CurvedAnimation(
-                    parent: _animCtrl,
-                    curve: Interval(
-                      (1 / count) * index,
-                      1.0,
-                      curve: Curves.fastOutSlowIn,
+            slivers: [
+              for (final group in groupNotesByMonth(data)) ...[
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                      padding.left + 4, 16, padding.right, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        noteMonthLabel(context.l10n, group.month, now),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
-                );
-                _animCtrl.forward();
-                return HomeListView(
-                  key: ValueKey(data[index].id),
-                  changeRatio: multiple,
-                  animation: animation,
-                  animationController: _animCtrl,
-                  listData: NoteCard(
-                    color: Color(data[index].colorValue),
-                    changeInList: !multiple,
-                    note: data[index],
+                ),
+                SliverPadding(
+                  padding:
+                      EdgeInsets.only(left: padding.left, right: padding.right),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 4.0,
+                      crossAxisSpacing: 4.0,
+                      mainAxisExtent: multiple ? 132 : 116,
+                    ),
+                    delegate: SliverChildListDelegate([
+                      for (final note in group.notes)
+                        _buildNoteTile(note, index++, count),
+                    ]),
                   ),
-                  onLongPress: () => showModalBottomSheet(
-                    context: context,
-                    builder: (context) => _buildBottomMenu(data[index]),
-                  ),
-                  onTap: () => GoRouter.of(context).pushNamed(
-                    NoteEditorPage.routeName,
-                    extra: data[index],
-                  ),
-                );
-              },
-            ),
+                ),
+              ],
+              SliverPadding(padding: EdgeInsets.only(bottom: padding.bottom)),
+            ],
           );
         });
       },
+    );
+  }
+
+  Widget _buildNoteTile(NoteModel note, int index, int count) {
+    final animation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animCtrl,
+        curve: Interval(
+          (1 / count) * index,
+          1.0,
+          curve: Curves.fastOutSlowIn,
+        ),
+      ),
+    );
+    _animCtrl.forward();
+    return HomeListView(
+      key: ValueKey(note.id),
+      changeRatio: multiple,
+      animation: animation,
+      animationController: _animCtrl,
+      listData: NoteCard(
+        color: Color(note.colorValue),
+        changeInList: !multiple,
+        note: note,
+      ),
+      onLongPress: () => showModalBottomSheet(
+        context: context,
+        builder: (context) => _buildBottomMenu(note),
+      ),
+      onTap: () => GoRouter.of(context).pushNamed(
+        NoteEditorPage.routeName,
+        extra: note,
+      ),
     );
   }
 

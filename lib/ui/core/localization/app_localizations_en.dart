@@ -69,6 +69,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesEmpty => 'No notes yet. Tap + to write one.';
 
   @override
+  String get notesThisMonth => 'This month';
+
+  @override
+  String get notesUndated => 'No date';
+
+  @override
   String notesNoMatch(String query) {
     return 'No notes match \"$query\"';
   }
