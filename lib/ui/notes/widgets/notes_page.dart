@@ -8,6 +8,7 @@ import 'package:utils_component/utils_component.dart';
 import 'package:knote/config/assets.dart';
 import 'package:knote/data/services/firestore_service.dart';
 import 'package:knote/domain/models/folder.dart';
+import 'package:knote/domain/models/folder_tree.dart';
 import 'package:knote/domain/models/note.dart';
 import 'package:knote/domain/models/user_preferences.dart';
 import 'package:knote/ui/auth/bloc/authentication_bloc.dart';
@@ -28,10 +29,27 @@ import 'package:knote/utils/save_in_background.dart';
 class NotesPage extends StatefulWidget {
   static const routeName = "home";
 
+  /// The route of a folder: `/home/folder/:folderId`.
+  static const folderRouteName = "folder";
+  static const folderIdParam = "folderId";
+
   /// Defaults to the signed-in user's [FirestoreService]; tests pass a fake.
   final FirestoreService? firebaseManager;
 
-  const NotesPage({super.key, this.firebaseManager});
+  /// The open folder: its subfolders and the notes directly in it. Null for
+  /// the top level, which shows the top-level folders and every note.
+  final String? folderId;
+
+  /// Opens a folder (null: the top level). Defaults to the folder route;
+  /// tests without a router pass their own.
+  final ValueChanged<String?>? onOpenFolder;
+
+  const NotesPage({
+    super.key,
+    this.firebaseManager,
+    this.folderId,
+    this.onOpenFolder,
+  });
 
   @override
   State<NotesPage> createState() => _NotesPageState();
@@ -52,8 +70,10 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
   late final Stream<List<NoteModel>> _notes;
   late final Stream<List<NoteFolder>> _folders;
 
-  /// The folder whose notes are shown, or null for all notes.
-  String? _folderId;
+  String? get _folderId => widget.folderId;
+
+  /// The folders as last emitted, for the back button and the app bar.
+  FolderTree _tree = FolderTree(const []);
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
@@ -83,6 +103,23 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
         duration: const Duration(milliseconds: 1000), vsync: this);
   }
 
+  void _openFolder(String? id) {
+    if (widget.onOpenFolder != null) return widget.onOpenFolder!(id);
+    final router = GoRouter.of(context);
+    if (id == null) {
+      router.goNamed(NotesPage.routeName);
+    } else {
+      router.goNamed(NotesPage.folderRouteName,
+          pathParameters: {NotesPage.folderIdParam: id});
+    }
+  }
+
+  /// Back leaves a folder for its parent, whatever led to it.
+  void _openParent() =>
+      _openFolder(_folderId == null || !_tree.contains(_folderId)
+          ? null
+          : _tree.parentOf(_folderId!));
+
   @override
   void dispose() {
     _animCtrl.dispose();
@@ -93,24 +130,39 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    // While searching, back clears the search instead of leaving the app.
+    // While searching, back clears the search instead of leaving the app;
+    // in a folder, it goes up one level.
     return PopScope(
-      canPop: _query.isEmpty,
+      canPop: _query.isEmpty && _folderId == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _clearSearch();
+        if (didPop) return;
+        if (_query.isNotEmpty) {
+          _clearSearch();
+        } else {
+          _openParent();
+        }
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           // The app name sits at the start, as in other note apps.
           centerTitle: false,
-          leading: AppIcon(
-            AppIcons.home,
-            color: AppColors.of(context).text,
-          ),
-          title: const Text(
-            'KNOTE',
-            style: TextStyle(
+          leading: _folderId == null
+              ? AppIcon(
+                  AppIcons.home,
+                  color: AppColors.of(context).text,
+                )
+              : IconButton(
+                  key: const Key('folder_back'),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const AppIcon(AppIcons.back),
+                  onPressed: _openParent,
+                ),
+          title: Text(
+            _folderId == null ? 'KNOTE' : (_tree[_folderId]?.name ?? ''),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               fontSize: 22,
               color: StyleAppTheme.darkText,
               fontWeight: FontWeight.w700,
@@ -192,81 +244,66 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
         body: StreamBuilder<List<NoteFolder>>(
           stream: _folders,
           builder: (context, snapshot) {
-            final folders = snapshot.data ?? const <NoteFolder>[];
-            // A folder deleted (here or on another device) shows all notes.
-            final folderId =
-                folders.any((f) => f.id == _folderId) ? _folderId : null;
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: FolderBar(
-                    folders: folders,
-                    selectedId: folderId,
-                    onSelected: (id) => setState(() => _folderId = id),
-                    onCreate: () async {
-                      final folder =
-                          await createFolder(context, _firebaseManager);
-                      if (folder != null && mounted) {
-                        setState(() => _folderId = folder.id);
-                      }
-                    },
-                    onFolderMenu: (folder) => showFolderMenu(
-                      context,
-                      service: _firebaseManager,
-                      folder: folder,
-                      onDeleted: () {
-                        if (_folderId == folder.id) {
-                          setState(() => _folderId = null);
-                        }
-                      },
-                    ),
-                  ),
-                ),
-                Expanded(child: _buildNoteList(folderId)),
-              ],
-            );
+            final tree = FolderTree(snapshot.data ?? const <NoteFolder>[]);
+            if (snapshot.hasData) {
+              final known = _tree.contains(_folderId);
+              _tree = tree;
+              // The app bar shows the folder's name once it is known.
+              if (!known && tree.contains(_folderId)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() {});
+                });
+              }
+              // The folder was deleted (here or on another device).
+              if (_folderId != null && !tree.contains(_folderId)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _openFolder(null);
+                });
+              }
+            }
+            return _buildNoteList(tree);
           },
         ),
       ),
     );
   }
 
-  Widget _buildNoteList(String? folderId) {
+  Widget _buildNoteList(FolderTree tree) {
     return StreamBuilder<List<NoteModel>>(
       stream: _notes,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return _Message(
-            icon: AppIcons.warning,
-            text: context.l10n.notesLoadError,
-          );
-        }
-        if (!snapshot.hasData) return const CircularProgressMultiBar();
+        final l10n = context.l10n;
+        final allNotes = snapshot.data;
+        final searching = _query.isNotEmpty;
 
-        final allNotes = snapshot.data!;
-        if (allNotes.isEmpty) {
-          return _Message(
-            icon: AppIcons.newNote,
-            text: context.l10n.notesEmpty,
-          );
+        // A search looks in every note, whatever folder is open.
+        final List<NoteModel>? notes = allNotes == null
+            ? null
+            : searching
+                ? searchNotes(allNotes, _query)
+                : _folderId == null
+                    ? allNotes
+                    : allNotes.where((n) => n.folderId == _folderId).toList();
+
+        Widget? message;
+        if (snapshot.hasError) {
+          message = _Message(icon: AppIcons.warning, text: l10n.notesLoadError);
+        } else if (notes == null) {
+          message = const CircularProgressMultiBar();
+        } else if (notes.isEmpty) {
+          message = searching
+              ? _Message(icon: AppIcons.search, text: l10n.notesNoMatch(_query))
+              : _folderId != null
+                  ? _Message(icon: AppIcons.folder, text: l10n.folderEmpty)
+                  : _Message(icon: AppIcons.newNote, text: l10n.notesEmpty);
         }
-        final inFolder = folderId == null
-            ? allNotes
-            : allNotes.where((note) => note.folderId == folderId).toList();
-        if (inFolder.isEmpty) {
-          return _Message(
-            icon: AppIcons.folder,
-            text: context.l10n.folderEmpty,
-          );
+
+        final noteCounts = <String, int>{};
+        for (final note in allNotes ?? const <NoteModel>[]) {
+          final id = note.folderId;
+          if (id != null) noteCounts[id] = (noteCounts[id] ?? 0) + 1;
         }
-        final data = searchNotes(inFolder, _query);
-        if (data.isEmpty) {
-          return _Message(
-            icon: AppIcons.search,
-            text: context.l10n.notesNoMatch(_query),
-          );
-        }
+
         return LayoutBuilder(builder: (context, constraints) {
           // The list is one readable column; the grid fills the window with
           // as many columns as fit, two at least (a phone in portrait).
@@ -282,54 +319,116 @@ class _NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
                   (constraints.maxWidth - padding.horizontal) ~/
                       _minGridCardWidth)
               : 1;
+          final sides =
+              EdgeInsets.only(left: padding.left, right: padding.right);
           final now = DateTime.now();
-          final count = data.length;
+          final count = notes?.length ?? 0;
           var index = 0;
-          // One header and grid per month, newest first.
           return CustomScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const BouncingScrollPhysics(),
             slivers: [
-              for (final group in groupNotesByMonth(data)) ...[
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                      padding.left + 4, 16, padding.right, 8),
-                  sliver: SliverToBoxAdapter(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        noteMonthLabel(context.l10n, group.month, now),
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+              if (!searching) ..._buildFolderSlivers(tree, noteCounts, sides),
+              if (message != null)
+                SliverFillRemaining(hasScrollBody: false, child: message)
+              else ...[
+                // One header and grid per month, newest first.
+                for (final group in groupNotesByMonth(notes!)) ...[
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                        padding.left + 4, 16, padding.right, 8),
+                    sliver: SliverToBoxAdapter(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          noteMonthLabel(l10n, group.month, now),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SliverPadding(
-                  padding:
-                      EdgeInsets.only(left: padding.left, right: padding.right),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 4.0,
-                      crossAxisSpacing: 4.0,
-                      mainAxisExtent: multiple ? 132 : 116,
+                  SliverPadding(
+                    padding: sides,
+                    sliver: SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 4.0,
+                        crossAxisSpacing: 4.0,
+                        mainAxisExtent: multiple ? 132 : 116,
+                      ),
+                      delegate: SliverChildListDelegate([
+                        for (final note in group.notes)
+                          _buildNoteTile(note, index++, count),
+                      ]),
                     ),
-                    delegate: SliverChildListDelegate([
-                      for (final note in group.notes)
-                        _buildNoteTile(note, index++, count),
-                    ]),
                   ),
-                ),
+                ],
+                SliverPadding(padding: EdgeInsets.only(bottom: padding.bottom)),
               ],
-              SliverPadding(padding: EdgeInsets.only(bottom: padding.bottom)),
             ],
           );
         });
       },
     );
+  }
+
+  /// The breadcrumb (in a folder) and the grid of the open level's folders,
+  /// ending with a tile to create one there.
+  List<Widget> _buildFolderSlivers(
+    FolderTree tree,
+    Map<String, int> noteCounts,
+    EdgeInsets sides,
+  ) {
+    final children = tree.childrenOf(_folderId);
+    final canCreate = tree.canCreateIn(_folderId);
+    return [
+      if (_folderId != null && tree.contains(_folderId))
+        SliverPadding(
+          padding: sides.copyWith(top: 8),
+          sliver: SliverToBoxAdapter(
+            child: FolderBreadcrumb(
+              path: tree.pathTo(_folderId),
+              onOpen: _openFolder,
+            ),
+          ),
+        ),
+      if (children.isNotEmpty || canCreate)
+        SliverPadding(
+          padding: sides.copyWith(top: 8),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: folderTileMaxWidth,
+              mainAxisExtent: folderTileHeight,
+              mainAxisSpacing: 8.0,
+              crossAxisSpacing: 8.0,
+            ),
+            delegate: SliverChildListDelegate([
+              for (final folder in children)
+                FolderTile(
+                  key: ValueKey('folderTile_${folder.id}'),
+                  folder: folder,
+                  noteCount: noteCounts[folder.id] ?? 0,
+                  onOpen: () => _openFolder(folder.id),
+                  onMenu: () => showFolderMenu(
+                    context,
+                    service: _firebaseManager,
+                    folder: folder,
+                    tree: tree,
+                  ),
+                ),
+              if (canCreate)
+                NewFolderTile(
+                  key: const Key('notes_newFolder'),
+                  onCreate: () => createFolder(context, _firebaseManager,
+                      parentId: _folderId),
+                ),
+            ]),
+          ),
+        ),
+    ];
   }
 
   Widget _buildNoteTile(NoteModel note, int index, int count) {

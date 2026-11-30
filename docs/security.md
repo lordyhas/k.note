@@ -21,7 +21,7 @@ Each user owns one subtree:
 ```
 users/{uid}          profile (optional)
 users/{uid}/notes/*  notes
-users/{uid}/folders/*  note folders (a note points to its folder with folder_id)
+users/{uid}/folders/*  note folders, nested with parent_id (a note points to its folder with folder_id)
 users/{uid}/tasks/*  tasks
 users/{uid}/settings/preferences   the user's preferences
 feedback/{id}        messages sent from the Feedback page

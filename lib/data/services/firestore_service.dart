@@ -203,11 +203,13 @@ class FirestoreService {
     });
   }
 
-  /// A new folder named [name], with an id generated now so the caller can
-  /// use it (e.g. to file a note in it) before the write completes.
-  NoteFolder newFolder(String name) => NoteFolder(
+  /// A new folder named [name] in [parentId] (null: the top level), with an
+  /// id generated now so the caller can use it (e.g. to file a note in it)
+  /// before the write completes.
+  NoteFolder newFolder(String name, {String? parentId}) => NoteFolder(
         id: _folders.doc().id,
         name: name,
+        parentId: parentId,
         creationTime: DateTime.now(),
       );
 
@@ -220,25 +222,45 @@ class FirestoreService {
     return _folders.doc(folderId).update({'name': name});
   }
 
-  /// Deletes the folder [folderId] and takes its notes (archived and trashed
-  /// ones included) out of it; the notes themselves are kept.
-  Future<void> deleteFolder({required String folderId}) async {
+  /// Moves the folder [folderId] into [parentId] (null: the top level). The
+  /// caller checks that the move is allowed (`FolderTree.canMove`).
+  Future<void> moveFolder({
+    required String folderId,
+    required String? parentId,
+  }) {
+    return _folders.doc(folderId).update({'parent_id': parentId});
+  }
+
+  /// Deletes the folder [folderId] and moves what it held up one level, into
+  /// [parentId] (null: the top level): its notes (archived and trashed ones
+  /// included) and its subfolders. Nothing else is deleted.
+  Future<void> deleteFolder({
+    required String folderId,
+    String? parentId,
+  }) async {
     final notes = (await _notes.where('folder_id', isEqualTo: folderId).get())
         .docs
-        .map((doc) => doc.reference)
-        .toList();
+        .map((doc) => doc.reference);
+    final subfolders =
+        (await _folders.where('parent_id', isEqualTo: folderId).get())
+            .docs
+            .map((doc) => doc.reference);
+    final updates = [
+      for (final ref in notes) (ref, {'folder_id': parentId}),
+      for (final ref in subfolders) (ref, {'parent_id': parentId}),
+    ];
     // A batch holds at most 500 writes: the folder goes with the first one.
     const batchSize = 499;
     var start = 0;
     do {
       final batch = _firestore.batch();
       if (start == 0) batch.delete(_folders.doc(folderId));
-      for (final ref in notes.skip(start).take(batchSize)) {
-        batch.update(ref, {'folder_id': null});
+      for (final (ref, data) in updates.skip(start).take(batchSize)) {
+        batch.update(ref, data);
       }
       await batch.commit();
       start += batchSize;
-    } while (start < notes.length);
+    } while (start < updates.length);
   }
 
   /// T A S K S   M E T H O D S

@@ -51,6 +51,7 @@ const note = (id, extra = {}) => ({
 const folder = (id, extra = {}) => ({
   id,
   name: 'Work',
+  parent_id: null,
   creation_time: Timestamp.now(),
   ...extra,
 });
@@ -258,6 +259,32 @@ describe('folders', () => {
     await assertFails(setDoc(ref(), folder('other')));
     await seed(`${USERS}/${ALICE}/folders/f1`, folder('f1'));
     await assertFails(updateDoc(ref(), { id: 'f2' }));
+  });
+
+  test('a folder can be nested, moved and taken back to the top level', async () => {
+    await assertSucceeds(setDoc(ref('f1'), folder('f1')));
+    await assertSucceeds(setDoc(ref('f2'), folder('f2', { parent_id: 'f1' })));
+    await assertSucceeds(updateDoc(ref('f2'), { parent_id: 'f3' }));
+    await assertSucceeds(updateDoc(ref('f2'), { parent_id: null }));
+  });
+
+  test('a folder cannot be its own parent, and parent_id is a string', async () => {
+    await assertFails(setDoc(ref('f1'), folder('f1', { parent_id: 'f1' })));
+    await assertFails(setDoc(ref('f1'), folder('f1', { parent_id: 7 })));
+    await seed(`${USERS}/${ALICE}/folders/f1`, folder('f1'));
+    await assertFails(updateDoc(ref('f1'), { parent_id: 'f1' }));
+  });
+
+  test('a folder written before nesting existed can be moved', async () => {
+    const { parent_id, ...legacy } = folder('f1');
+    await seed(`${USERS}/${ALICE}/folders/f1`, legacy);
+    await assertSucceeds(updateDoc(ref('f1'), { parent_id: 'f0' }));
+  });
+
+  test('the subfolders of a folder can be queried, as deleting it does', async () => {
+    await seed(`${USERS}/${ALICE}/folders/f2`, folder('f2', { parent_id: 'f1' }));
+    const q = query(collection(db(ALICE), `${USERS}/${ALICE}/folders`), where('parent_id', '==', 'f1'));
+    await assertSucceeds(getDocs(q));
   });
 
   test('a note can be filed in a folder and taken out of it', async () => {

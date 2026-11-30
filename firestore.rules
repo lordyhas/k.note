@@ -61,7 +61,7 @@ service cloud.firestore {
     }
 
     function folderKeys() {
-      return ['id', 'name', 'creation_time'];
+      return ['id', 'name', 'parent_id', 'creation_time'];
     }
 
     function isValidFolder(folderId) {
@@ -70,6 +70,8 @@ service cloud.firestore {
           && data.name is string
           && data.name.size() > 0
           && data.name.size() <= 100
+          && optString(data, 'parent_id')
+          && (absent(data, 'parent_id') || data.parent_id != folderId)
           && optTimestamp(data, 'creation_time');
     }
 
