@@ -48,7 +48,7 @@ dependencies:
 
   uuid: ^4.1.0
 
-  flutter_local_notifications: ^23.0.3
+  flutter_local_notifications: ^23.0.4
   timezone: ^0.11.0
 
   achievement_view: ^1.0.0
