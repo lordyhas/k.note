@@ -361,7 +361,7 @@ class _NoteEditorPageState extends State<NoteEditorPage>
             key: const Key('__editor_readMode__'),
             tooltip: _readOnly ? l10n.editorEditMode : l10n.editorReadMode,
             isSelected: _readOnly,
-            icon: AppIcon(_readOnly ? AppIcons.edit : AppIcons.book),
+            icon: AppIcon(_readOnly ? AppIcons.edit : AppIcons.eye),
             onPressed: _toggleReadOnly,
           ),
           if (!_readOnly)
