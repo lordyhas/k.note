@@ -8,7 +8,7 @@
 /// the GitHub release (`tool/release_notes.dart`). This file is read outside
 /// Flutter, so it must import nothing from Flutter.
 const whatsNewReleases = <WhatsNewRelease>[
-  (version: '0.8.0', keys: ['whatsNewSubfolders']),
+  (version: '0.7.4', keys: ['whatsNewSubfolders']),
   (version: '0.7.2', keys: ['whatsNewFolders']),
   (
     version: '0.7.0',
