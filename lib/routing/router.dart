@@ -72,6 +72,16 @@ class AppRouter {
                 builder: (context, state) => const NotesPage(),
                 routes: <RouteBase>[
                   GoRoute(
+                    /// A folder: [NotesPage] with its subfolders and notes.
+                    name: NotesPage.folderRouteName,
+                    path:
+                        '${NotesPage.folderRouteName}/:${NotesPage.folderIdParam}',
+                    builder: (context, state) {
+                      final id = state.pathParameters[NotesPage.folderIdParam]!;
+                      return NotesPage(key: ValueKey(id), folderId: id);
+                    },
+                  ),
+                  GoRoute(
                     parentNavigatorKey: key,
                     name: NoteEditorPage.routeName,
                     path: NoteEditorPage.routeName,

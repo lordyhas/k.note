@@ -20,6 +20,7 @@ lib/
 │   └── models/                # Plain data classes, no Flutter/Firebase services
 │       ├── document_model.dart  # DataToMap, DocumentModel
 │       ├── folder.dart          # NoteFolder
+│       ├── folder_tree.dart     # FolderTree: nesting, paths, 5-level limit
 │       ├── note.dart            # NoteModel, SavingMode
 │       ├── task.dart            # CheckList, TodoItem
 │       ├── task_repeat.dart     # TaskRepeat (CheckList.repeat encoding)

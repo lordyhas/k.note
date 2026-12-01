@@ -272,6 +272,32 @@ void main() {
       expect((await manager.getNoteInCloud(noteId: 'd'))!.folderId, 'f2');
     });
 
+    test('deleteFolder moves its notes and subfolders up one level', () async {
+      await manager.saveFolder(const NoteFolder(id: 'top', name: 'Top'));
+      await manager.saveFolder(
+          const NoteFolder(id: 'mid', name: 'Mid', parentId: 'top'));
+      await manager.saveFolder(
+          const NoteFolder(id: 'low', name: 'Low', parentId: 'mid'));
+      await manager.addNoteInCloud(note: _makeNote(id: 'n')..folderId = 'mid');
+
+      await manager.deleteFolder(folderId: 'mid', parentId: 'top');
+
+      final folders = await manager.watchFolders().first;
+      expect(folders.map((f) => f.id), unorderedEquals(['top', 'low']));
+      expect(folders.firstWhere((f) => f.id == 'low').parentId, 'top');
+      expect((await manager.getNoteInCloud(noteId: 'n'))!.folderId, 'top');
+    });
+
+    test('newFolder and moveFolder set the parent', () async {
+      final child = manager.newFolder('Child', parentId: 'p');
+      expect(child.parentId, 'p');
+      await manager.saveFolder(child);
+
+      await manager.moveFolder(folderId: child.id, parentId: null);
+
+      expect((await manager.watchFolders().first).single.parentId, isNull);
+    });
+
     test('deleteAllUserData also deletes the folders', () async {
       await manager.saveFolder(manager.newFolder('Work'));
 

@@ -12,6 +12,11 @@ typedef WhatsNewEntry = ({AppIcons icon, String title, String body});
 /// a key this function doesn't know (a test checks there is none).
 WhatsNewEntry? whatsNewEntry(AppLocalizations l10n, String key) {
   return switch (key) {
+    'whatsNewSubfolders' => (
+        icon: AppIcons.folder,
+        title: l10n.whatsNewSubfoldersTitle,
+        body: l10n.whatsNewSubfoldersBody,
+      ),
     'whatsNewFolders' => (
         icon: AppIcons.folder,
         title: l10n.whatsNewFoldersTitle,
