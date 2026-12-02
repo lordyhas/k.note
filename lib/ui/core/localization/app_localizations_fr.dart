@@ -70,6 +70,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune note pour l\'instant. Touchez + pour en écrire une.';
 
   @override
+  String get notesThisMonth => 'Ce mois-ci';
+
+  @override
+  String get notesUndated => 'Sans date';
+
+  @override
   String notesNoMatch(String query) {
     return 'Aucune note ne correspond à « $query »';
   }
@@ -959,9 +965,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer le compte se trouve maintenant dans Mon profil, et Préférences en bas de la liste.';
 
   @override
-  String get foldersAll => 'Toutes';
-
-  @override
   String get folderNew => 'Nouveau dossier';
 
   @override
@@ -978,7 +981,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String folderDeleteBody(String name) {
-    return 'Supprimer le dossier « $name » ? Ses notes sont conservées, hors de tout dossier.';
+    return 'Supprimer le dossier « $name » ? Ses notes et ses dossiers remontent d\'un niveau.';
   }
 
   @override
@@ -1019,5 +1022,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNewFoldersBody =>
-      'Rangez vos notes dans des dossiers : créez-en un depuis la barre au-dessus de vos notes, puis utilisez Déplacer vers un dossier sur une note.';
+      'Rangez vos notes dans des dossiers : créez-en un au-dessus de vos notes, puis utilisez Déplacer vers un dossier sur une note.';
+
+  @override
+  String get foldersAllNotes => 'Toutes les notes';
+
+  @override
+  String get folderMove => 'Déplacer le dossier';
+
+  @override
+  String folderMoveTitle(String name) {
+    return 'Déplacer « $name » vers';
+  }
+
+  @override
+  String get folderTopLevel => 'Premier niveau';
+
+  @override
+  String folderMovedTo(String name, String folder) {
+    return '« $name » déplacé dans $folder';
+  }
+
+  @override
+  String folderMovedToTop(String name) {
+    return '« $name » déplacé au premier niveau';
+  }
+
+  @override
+  String get folderMoveFailed => 'Impossible de déplacer le dossier';
+
+  @override
+  String get whatsNewSubfoldersTitle => 'Dossiers dans les dossiers';
+
+  @override
+  String get whatsNewSubfoldersBody =>
+      'Les dossiers s\'affichent au-dessus de vos notes et peuvent contenir d\'autres dossiers, jusqu\'à 5 niveaux. Ouvrez-en un pour voir ses notes, et utilisez le chemin en haut pour remonter. Déplacer et Supprimer le dossier sont dans son menu (appui long).';
 }

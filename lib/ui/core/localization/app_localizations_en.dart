@@ -69,6 +69,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesEmpty => 'No notes yet. Tap + to write one.';
 
   @override
+  String get notesThisMonth => 'This month';
+
+  @override
+  String get notesUndated => 'No date';
+
+  @override
   String notesNoMatch(String query) {
     return 'No notes match \"$query\"';
   }
@@ -948,9 +954,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Delete account is now in My profile, and Preferences is at the bottom of the list.';
 
   @override
-  String get foldersAll => 'All';
-
-  @override
   String get folderNew => 'New folder';
 
   @override
@@ -967,7 +970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String folderDeleteBody(String name) {
-    return 'Delete the folder \"$name\"? Its notes are kept, outside any folder.';
+    return 'Delete the folder \"$name\"? Its notes and folders move up one level.';
   }
 
   @override
@@ -1008,5 +1011,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewFoldersBody =>
-      'File your notes in folders: create one from the bar above your notes, then use Move to folder on a note.';
+      'File your notes in folders: create one above your notes, then use Move to folder on a note.';
+
+  @override
+  String get foldersAllNotes => 'All notes';
+
+  @override
+  String get folderMove => 'Move folder';
+
+  @override
+  String folderMoveTitle(String name) {
+    return 'Move \"$name\" to';
+  }
+
+  @override
+  String get folderTopLevel => 'Top level';
+
+  @override
+  String folderMovedTo(String name, String folder) {
+    return '\"$name\" moved to $folder';
+  }
+
+  @override
+  String folderMovedToTop(String name) {
+    return '\"$name\" moved to the top level';
+  }
+
+  @override
+  String get folderMoveFailed => 'The folder couldn\'t be moved';
+
+  @override
+  String get whatsNewSubfoldersTitle => 'Folders in folders';
+
+  @override
+  String get whatsNewSubfoldersBody =>
+      'Folders now sit above your notes and can hold other folders, up to 5 levels. Open one to see its notes, and use the path at the top to go back up. Move folder and Delete folder are in its menu (long press).';
 }

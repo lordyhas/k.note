@@ -12,7 +12,7 @@ KNOTE is an open-source notes and tasks app for Android and the web, built with 
   <img src="screenshots/task-editor.png" alt="Task editor with steps" width="250">
 </p>
 
-- **Notes**: an editor in the style of Samsung Notes, with a formatting bar above the keyboard (checklists, bold and other styles, lists, headings, font size, undo and redo) and a reading mode; folders, colors, search, archive and trash with undo. Changes save automatically as you type.
+- **Notes**: an editor in the style of Samsung Notes, with a formatting bar above the keyboard (checklists, bold and other styles, lists, headings, font size, undo and redo) and a reading mode; folders within folders (up to 5 levels), colors, search, archive and trash with undo. Changes save automatically as you type.
 - **Tasks**: quick add, due dates, reminders (notifications on Android), repeat rules (daily, weekdays, custom: completing a repeating task adds the next one), a "My Day" list, active tasks sorted by due date and a collapsible completed section.
 - **Calendar**: a month view of your tasks by due date.
 - **Sync**: your notes and tasks follow your account across devices through Cloud Firestore, and stay available offline thanks to Firestore's cache.

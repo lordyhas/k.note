@@ -218,6 +218,18 @@ abstract class AppLocalizations {
   /// **'No notes yet. Tap + to write one.'**
   String get notesEmpty;
 
+  /// No description provided for @notesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get notesThisMonth;
+
+  /// No description provided for @notesUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get notesUndated;
+
   /// No description provided for @notesNoMatch.
   ///
   /// In en, this message translates to:
@@ -1676,12 +1688,6 @@ abstract class AppLocalizations {
   /// **'Delete account is now in My profile, and Preferences is at the bottom of the list.'**
   String get whatsNewSettingsBody;
 
-  /// No description provided for @foldersAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get foldersAll;
-
   /// No description provided for @folderNew.
   ///
   /// In en, this message translates to:
@@ -1715,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Delete the folder \"{name}\"? Its notes are kept, outside any folder.'**
+  /// **'Delete the folder \"{name}\"? Its notes and folders move up one level.'**
   String folderDeleteBody(String name);
 
   /// No description provided for @folderDeleted.
@@ -1781,8 +1787,62 @@ abstract class AppLocalizations {
   /// No description provided for @whatsNewFoldersBody.
   ///
   /// In en, this message translates to:
-  /// **'File your notes in folders: create one from the bar above your notes, then use Move to folder on a note.'**
+  /// **'File your notes in folders: create one above your notes, then use Move to folder on a note.'**
   String get whatsNewFoldersBody;
+
+  /// No description provided for @foldersAllNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get foldersAllNotes;
+
+  /// No description provided for @folderMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder'**
+  String get folderMove;
+
+  /// No description provided for @folderMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{name}\" to'**
+  String folderMoveTitle(String name);
+
+  /// No description provided for @folderTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top level'**
+  String get folderTopLevel;
+
+  /// No description provided for @folderMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" moved to {folder}'**
+  String folderMovedTo(String name, String folder);
+
+  /// No description provided for @folderMovedToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" moved to the top level'**
+  String folderMovedToTop(String name);
+
+  /// No description provided for @folderMoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder couldn\'t be moved'**
+  String get folderMoveFailed;
+
+  /// No description provided for @whatsNewSubfoldersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders in folders'**
+  String get whatsNewSubfoldersTitle;
+
+  /// No description provided for @whatsNewSubfoldersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders now sit above your notes and can hold other folders, up to 5 levels. Open one to see its notes, and use the path at the top to go back up. Move folder and Delete folder are in its menu (long press).'**
+  String get whatsNewSubfoldersBody;
 }
 
 class _AppLocalizationsDelegate

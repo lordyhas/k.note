@@ -23,7 +23,7 @@ Layered structure from the official Flutter architecture guide, with BLoC/Cubit 
 
 - `lib/config/assets.dart`: `AppAssets` asset paths.
 - `lib/routing/router.dart`: `AppRouter`, every route.
-- `lib/domain/models/`: `NoteModel` (`note.dart`), `NoteFolder` (`folder.dart`), `CheckList`/`TodoItem` (`task.dart`), `TaskRepeat`, `User`, `DataToMap`/`DocumentModel`.
+- `lib/domain/models/`: `NoteModel` (`note.dart`), `NoteFolder` (`folder.dart`), `FolderTree` (`folder_tree.dart`), `CheckList`/`TodoItem` (`task.dart`), `TaskRepeat`, `User`, `DataToMap`/`DocumentModel`.
 - `lib/data/repositories/auth_repository.dart` and `lib/data/services/firestore_service.dart`.
 - `lib/ui/<feature>/{bloc,widgets}/` for `auth`, `notes`, `tasks`, `settings`; `lib/ui/core/` (theme, localization, shared widgets, `AppBlocObserver`); `lib/ui/shell/app_shell.dart` (bottom navigation).
 - `lib/utils/save_in_background.dart` and `lib/utils/autosave.dart` (debounced editor saves).
@@ -56,7 +56,7 @@ All routes live in `AppRouter.routes(...)`. They are GoRouter routes that refres
 
 ### Data (`lib/data/services/firestore_service.dart`)
 
-- `FirestoreService` is **not a singleton**. Pages construct it per user with `FirestoreService.user(user)`. Every constructor accepts an optional `FirebaseFirestore`, and tests inject `FakeFirebaseFirestore` through it. Paths: `users/{userId}/notes`, `.../folders` and `.../tasks`. Folders are flat: a note is in one folder at most (`folder_id`); an id that matches no folder means none, and `deleteFolder` takes its notes out of it. Methods return the Firestore futures and don't swallow errors; lists use live `snapshots()` streams (`watchNotes`, `watchArchivedNotes`, `watchDeletedNotes`, `watchFolders`, `watchTasks`). Pages take an optional `firebaseManager` so widget tests can pass one backed by `FakeFirebaseFirestore`.
+- `FirestoreService` is **not a singleton**. Pages construct it per user with `FirestoreService.user(user)`. Every constructor accepts an optional `FirebaseFirestore`, and tests inject `FakeFirebaseFirestore` through it. Paths: `users/{userId}/notes`, `.../folders` and `.../tasks`. A note is in one folder at most (`folder_id`). Folders nest through `parent_id`, up to `FolderTree.maxDepth` (5) levels; `FolderTree` reads the hierarchy defensively (a missing parent or a loop shows the folder at the top level, since the rules cannot check the hierarchy) and says which moves are allowed. An id that matches no folder means none. `deleteFolder` moves the folder's notes and subfolders up one level. `NotesPage` with a `folderId` is a folder (`/home/folder/:folderId`): its subfolders, a breadcrumb and its own notes; back goes up one level. Methods return the Firestore futures and don't swallow errors; lists use live `snapshots()` streams (`watchNotes`, `watchArchivedNotes`, `watchDeletedNotes`, `watchFolders`, `watchTasks`). Pages take an optional `firebaseManager` so widget tests can pass one backed by `FakeFirebaseFirestore`.
 - UI writes go through `saveInBackground` (`lib/utils/`): not awaited (Firestore completes writes only on server ack, never offline), with failures reported via the app-wide `ScaffoldMessenger`. Removals offer Undo with `showUndoSnackBar` (`ui/core/widgets/`).
 - Models implement `DataToMap` (`fromMap`/`asMap`), and `fromMap` is deliberately defensive about malformed docs. `CheckList.repeat` is encoded/decoded by `TaskRepeat`.
 - There is no local database; persistence offline relies on Firestore's cache. The only data kept on the device is the last version whose "What's new" was shown (`WhatsNewService`, `shared_preferences`).
@@ -72,7 +72,7 @@ All routes live in `AppRouter.routes(...)`. They are GoRouter routes that refres
 - Colors come from `AppColors.of(context)` (`ui/core/themes/app_colors.dart`, a `ThemeExtension` registered in `AppTheme.dark`), not `Colors.*` literals; user-chosen note/task palettes are data and stay literal.
 - The look is Fluent-style Material: `AppTheme` sets the shapes (4 dp controls, 8 dp surfaces), strokes, buttons, fields, dialogs, sheets and bars once. Pages don't restyle them (no local corner radius or field border); a field without a box uses `border: InputBorder.none, filled: false`.
 - Pages are responsive (`ui/core/widgets/responsive.dart`): keep content at a readable width with `CenteredContent`, or `centeredPadding` for a scroll view, using `ContentWidths`; never size from a fraction of the screen width without a cap. Check a page at phone, landscape, tablet and desktop widths.
-- Icons are Iconoir (`AppIcon(AppIcons.x)`, `ui/core/widgets/app_icons.dart`), never Material `Icons.*`. `AppShell` shows `WhatsNewDialog` once after each update; list a release's changes in `whatsNewEntries`.
+- Icons are Iconoir (`AppIcon(AppIcons.x)`, `ui/core/widgets/app_icons.dart`), never Material `Icons.*`. `AppShell` shows `WhatsNewDialog` once after an update, with the changes of the releases the device hasn't seen; list a release's changes in `whatsNewReleases` (`lib/config/whats_new_releases.dart`), which also feeds the GitHub release notes (`docs/release.md`).
 - Icon-only buttons have a translated `tooltip`; touch targets are at least 48 dp.
 - Widget tests pump `localizedApp(...)` / `localizedRouterApp(...)` from `test/helpers/localized_app.dart` (English by default, `locale:` to test French).
 
