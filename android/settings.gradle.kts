@@ -24,6 +24,8 @@ plugins {
     id("com.google.gms.google-services") version("4.4.4") apply false
     // END: FlutterFire Configuration
     id("org.jetbrains.kotlin.android") version "2.3.20" apply false
+    // Generates the AppFunctions service (android/app/.../appfunctions/).
+    id("com.google.devtools.ksp") version "2.3.15" apply false
 }
 
 include(":app")
