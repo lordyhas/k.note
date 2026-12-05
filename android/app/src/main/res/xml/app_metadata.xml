@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What assistants are told about KNOTE's AppFunctions
+     (see KnoteAppFunctions.kt). -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/res-auto"
+    appfn:instructions="KNOTE is a note-taking and to-do app. Use createNote to save a note and addTask to add something to do, optionally with a due date. The user must be signed in to KNOTE." />
