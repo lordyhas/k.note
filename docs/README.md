@@ -9,6 +9,7 @@
 - [Security](security.md)
 - [Releases](release.md)
 - [Assistant actions (AppFunctions, App Intents)](app-functions.md)
+- [Web app (Cloudflare Pages)](web.md)
 - Architecture decisions (ADR):
   [0001 architecture overview](decisions/0001-architecture-overview.md),
   [0002 project structure](decisions/0002-project-structure.md)
