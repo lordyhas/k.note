@@ -18,6 +18,7 @@ KNOTE is an open-source notes and tasks app for Android and the web, built with 
 - **Sync**: your notes and tasks follow your account across devices through Cloud Firestore, and stay available offline thanks to Firestore's cache.
 - **Accounts**: sign in with email/password (the address must be verified) or Google, reset a forgotten password, delete your account and all its data from your profile.
 - **Profile and preferences**: set your display name, and choose the language, the notes layout, task reminders, the default reminder time and the first day of the week. Preferences are saved to your account and follow you on every device.
+- **Assistant actions**: on Android 16+, Gemini and other system assistants can create a note or add a task (with a due date) without opening the app ([docs/app-functions.md](docs/app-functions.md)).
 - **Feedback**: send a message to the team from the settings.
 - **Private by design**: Firestore security rules ensure each user can only read and write their own data.
 - **What's new**: after each update, a short list of what changed (also in the settings).
@@ -142,7 +143,9 @@ lib/
     shell/                       # Bottom bar, rail or side pane, by window width
     auth/ notes/ tasks/ settings/  # bloc/ and widgets/ per feature
   utils/
+android/app/.../appfunctions/    # AppFunctions: create a note, add a task (Android 16+)
 ios/                             # Default Flutter iOS project, not configured yet
+  Runner/AppIntents/             # Same actions as App Intents (not built yet)
 test/                            # Mirrors lib/
   firestore_rules/               # Security rules tests (Node project)
 firestore.rules                  # Firestore security rules
@@ -155,6 +158,7 @@ docs/
   testing.md
   security.md
   release.md
+  app-functions.md               # Assistant actions: Android AppFunctions, iOS App Intents
   style_guide.md
   decisions/
     0001-architecture-overview.md
