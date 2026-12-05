@@ -1,10 +1,11 @@
 name: Web
 
 # Builds the web app and deploys it to Cloudflare Pages each time something is
-# merged into `production`, like the Android release. See docs/web.md.
+# pushed to `web-production`. Separate from `production` (the Android release),
+# so a web-only fix does not need a new release. See docs/web.md.
 on:
   push:
-    branches: [ "production" ]
+    branches: [ "web-production" ]
   workflow_dispatch:
 
 concurrency:
@@ -65,7 +66,7 @@ jobs:
           # Fails harmlessly when it already exists; a real problem (token,
           # account) makes the deploy step below fail with a clear message.
           npx --yes wrangler@4 pages project create "$PAGES_PROJECT" \
-            --production-branch=production || true
+            --production-branch=web-production || true
 
       - name: Deploy to Cloudflare Pages
         env:
@@ -74,6 +75,6 @@ jobs:
         run: |
           npx --yes wrangler@4 pages deploy build/web \
             --project-name="$PAGES_PROJECT" \
-            --branch=production \
+            --branch=web-production \
             --commit-hash="$GITHUB_SHA" \
             --commit-message="$(git log -1 --format=%s)"

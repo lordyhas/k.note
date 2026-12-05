@@ -68,7 +68,7 @@ flutter build appbundle --release  # build/app/outputs/bundle/release/app-releas
 flutter build web                  # build/web/
 ```
 
-> Merging into `production` publishes the Android release and deploys the web app to Cloudflare Pages ([docs/web.md](docs/web.md)).
+> Merging into `production` publishes the Android release; pushing to `web-production` deploys the web app to Cloudflare Pages ([docs/web.md](docs/web.md)).
 
 > Android and the web are the supported platforms. `firebase_options.dart` throws `UnsupportedError` on iOS, macOS, Windows and Linux.
 

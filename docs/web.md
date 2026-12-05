@@ -1,6 +1,6 @@
 # Web app (Cloudflare Pages)
 
-Merging into `production` runs `.github/workflows/web.yml`, which:
+Pushing to the `web-production` branch runs `.github/workflows/web.yml`, which:
 
 1. runs the tests,
 2. builds the web app (`flutter build web --release`, with `RECAPTCHA_SITE_KEY` when that
@@ -11,6 +11,11 @@ Merging into `production` runs `.github/workflows/web.yml`, which:
 The app is then served at `https://knote.pages.dev` (if that name is taken, Cloudflare
 adds a suffix: the real address is shown in the run log and in the Cloudflare dashboard).
 It can also be started by hand: Actions > Web > Run workflow.
+
+The web app has its own branch, separate from `production`: merging into `production`
+publishes an Android release, while a web-only fix (a responsive layout, say) only needs
+`dev` merged into `web-production`. Create the branch once from `dev` or `production`:
+`git push origin dev:web-production`.
 
 The build runs on GitHub, not on Cloudflare, because Cloudflare's build machines have no
 Flutter. The Pages project is therefore a "Direct Upload" project, not connected to Git.

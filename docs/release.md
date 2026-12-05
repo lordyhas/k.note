@@ -15,7 +15,7 @@ Merging into `production` runs `.github/workflows/release.yml`, which:
 
 It can also be started by hand: Actions > Release > Run workflow.
 
-The same merge deploys the web app to Cloudflare Pages ([web.md](web.md)).
+The web app is deployed separately, from the `web-production` branch ([web.md](web.md)).
 
 ## Version
 
