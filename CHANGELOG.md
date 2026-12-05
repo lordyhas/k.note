@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The web app uses the KNOTE icon of the Android app instead of the Flutter logo (favicon, PWA icons), with the app's dark background (`#202020`) as its theme color, and a real description instead of "A new Flutter project.".
 - Folders within folders, up to 5 levels. The folder chips are replaced by tiles above the notes, each with how many notes it holds, and a New folder tile. Opening a folder (`/home/folder/:folderId`) shows its subfolders, a breadcrumb (All notes › parents › folder) and only its own notes; back goes up one level, and a note written there goes in it. The top level still shows every note, and a search looks in every folder. A folder's menu (long press or right click) renames, moves (not into itself or its subfolders, nor past 5 levels) or deletes it; deleting moves its notes and subfolders up one level. Move to folder lists the folders as a tree. Folders get an optional `parent_id`, validated by `firestore.rules` (a string, never the folder's own id); `FolderTree` shows a folder whose parent is missing, or that is part of a loop, at the top level. Listed in What's new. Version 0.7.4.
 - The reading mode button of the note editor shows an eye instead of an open book.
 - Notes are listed under a header per month, as in Samsung Notes: "This month", then the month ("Sep"), with its year for earlier years ("Aug 2025"); a note counts by its last change. Notes without a date are under "No date".

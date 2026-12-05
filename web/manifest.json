@@ -3,9 +3,9 @@
     "short_name": "KNOTE",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#202020",
+    "theme_color": "#202020",
+    "description": "Notes and tasks, synced across your devices.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
