@@ -1843,6 +1843,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Folders now sit above your notes and can hold other folders, up to 5 levels. Open one to see its notes, and use the path at the top to go back up. Move folder and Delete folder are in its menu (long press).'**
   String get whatsNewSubfoldersBody;
+
+  /// No description provided for @whatsNewAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and tasks from your assistant'**
+  String get whatsNewAssistantTitle;
+
+  /// No description provided for @whatsNewAssistantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android 16 and later, your phone\'s assistant (such as Gemini) can create a note or add a task, with a due date, without opening KNOTE. You need to be signed in.'**
+  String get whatsNewAssistantBody;
 }
 
 class _AppLocalizationsDelegate

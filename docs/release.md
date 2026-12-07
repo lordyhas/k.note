@@ -15,6 +15,8 @@ Merging into `production` runs `.github/workflows/release.yml`, which:
 
 It can also be started by hand: Actions > Release > Run workflow.
 
+The web app is deployed separately, from the `web-production` branch ([web.md](web.md)).
+
 ## Version
 
 - The version name comes from `version:` in `pubspec.yaml` (the part before `+`).
