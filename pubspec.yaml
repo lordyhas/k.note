@@ -19,6 +19,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   utils_component:
     git:
       url: https://github.com/lordyhas/utils_component
