@@ -20,8 +20,11 @@ publishes an Android release, while a web-only fix (a responsive layout, say) on
 The build runs on GitHub, not on Cloudflare, because Cloudflare's build machines have no
 Flutter. The Pages project is therefore a "Direct Upload" project, not connected to Git.
 
-The app uses Flutter's default hash URLs (`/#/home`), so Pages needs no rewrite rule for
-the routes.
+The app uses path URLs without `#` (`/home`, `/home/tasks`): `main.dart` calls
+`usePathUrlStrategy()`. Opening or reloading such a URL works because Pages serves
+`index.html` for any path that is not a file, as long as the build has no top-level
+`404.html` (Pages then treats the site as a single-page app). Do not add one to `web/`.
+Old links with `#/` still open the app, on its home page.
 
 ## One-time setup
 
