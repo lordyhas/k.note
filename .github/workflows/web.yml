@@ -16,7 +16,8 @@ permissions:
   contents: read
 
 env:
-  # The Cloudflare Pages project, served at https://<name>.pages.dev.
+  # The Cloudflare Pages project (https://knote-eo5.pages.dev, custom domain
+  # knote.hassankajila.com). See docs/web.md.
   PAGES_PROJECT: knote
 
 jobs:

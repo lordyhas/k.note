@@ -8,8 +8,10 @@ Pushing to the `web-production` branch runs `.github/workflows/web.yml`, which:
 3. creates the Cloudflare Pages project `knote` if it does not exist yet,
 4. uploads `build/web/` to it with Wrangler as the production deployment.
 
-The app is then served at `https://knote.pages.dev` (if that name is taken, Cloudflare
-adds a suffix: the real address is shown in the run log and in the Cloudflare dashboard).
+The app is served at **https://knote.hassankajila.com**, a custom domain of the Pages
+project `knote`. Its Pages address is `https://knote-eo5.pages.dev`: Cloudflare added the
+`-eo5` suffix because `knote.pages.dev` already belonged to someone else (that site is not
+KNOTE). Each deployment also gets its own preview address, shown in the run log.
 It can also be started by hand: Actions > Web > Run workflow.
 
 The web app has its own branch, separate from `production`: merging into `production`
@@ -39,11 +41,13 @@ the routes.
 
    `gh secret set CLOUDFLARE_API_TOKEN --repo lordyhas/k.note`
 4. **Firebase Authentication.** After the first deployment, add the Pages address
-   (`knote.pages.dev`, and any custom domain) under Firebase console > Authentication >
-   Settings > Authorized domains, or Google sign-in fails on the site.
+   (`knote.hassankajila.com` and `knote-eo5.pages.dev`) under Firebase console >
+   Authentication > Settings > Authorized domains, or Google sign-in fails on the site
+   with "Sign-in failed". Email and password sign-in does not need it.
 5. **API key restrictions.** If the web API key is restricted to HTTP referrers
-   (Google Cloud console > Credentials), add `https://knote.pages.dev/*`.
+   (Google Cloud console > Credentials), add `https://knote.hassankajila.com/*` and
+   `https://knote-eo5.pages.dev/*`.
 6. **App Check.** If it is used on the web, add the domain to the reCAPTCHA Enterprise key.
 
-A custom domain can be added later in Cloudflare (Pages project > Custom domains); repeat
-steps 4 to 6 for it.
+The custom domain is set in Cloudflare (Pages project `knote` > Custom domains). For
+another domain, repeat steps 4 to 6 for it.
