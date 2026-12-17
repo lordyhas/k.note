@@ -1,10 +1,11 @@
- import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'package:knote/data/repositories/auth_repository.dart';
 import 'package:knote/data/services/firestore_service.dart';
@@ -24,6 +25,9 @@ import 'package:knote/ui/settings/bloc/preferences_cubit.dart';
 import 'package:knote/utils/save_in_background.dart';
 
 void main() async {
+  // Web URLs without `#` (`/home`, not `/#/home`); does nothing on other platforms.
+  // The host must serve index.html for every route (docs/web.md).
+  usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
