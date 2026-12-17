@@ -1057,4 +1057,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get whatsNewSubfoldersBody =>
       'Les dossiers s\'affichent au-dessus de vos notes et peuvent contenir d\'autres dossiers, jusqu\'à 5 niveaux. Ouvrez-en un pour voir ses notes, et utilisez le chemin en haut pour remonter. Déplacer et Supprimer le dossier sont dans son menu (appui long).';
+
+  @override
+  String get whatsNewAssistantTitle => 'Notes et tâches depuis votre assistant';
+
+  @override
+  String get whatsNewAssistantBody =>
+      'Sur Android 16 et plus, l\'assistant de votre téléphone (comme Gemini) peut créer une note ou ajouter une tâche, avec une échéance, sans ouvrir KNOTE. Vous devez être connecté.';
 }
